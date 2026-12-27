@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "216485616470",
+    "project_id": "du-an-takko",
+    "storage_bucket": "du-an-takko.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:216485616470:android:cb8012807f748b3c6e14f7",
+        "android_client_info": {
+          "package_name": "com.example.my_first_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDPV65g-W7Q3p_fx49FK0b7OO4UiJf-W8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

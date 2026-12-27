@@ -52,7 +52,6 @@ class SearchScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Nút Cam
                 Container(
                   width: 40,
                   height: 40,
@@ -64,9 +63,7 @@ class SearchScreen extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 24),
-
             Wrap(
               spacing: 8,
               runSpacing: 12,

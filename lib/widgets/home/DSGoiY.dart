@@ -1,14 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class DanhSachGoiY extends StatelessWidget {
   const DanhSachGoiY({super.key});
-
-  static const nha_hang = [
-    ('Cơm Niêu Singapore', 'Cơm tấm, món Việt', 'assets/anh1.png'),
-    ('Mỳ Cay Hàn Quốc', 'Mì Hàn Quốc', 'assets/anh2.png'),
-    ('Sasin - Mì Cay 7 Cấp Độ', 'Mì cay, ăn vặt', 'assets/anh3.png'),
-    ('Mì Trộn - Trần Thái Tông', 'Bún, phở, cơm', 'assets/ảnh 4.png'),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +16,53 @@ class DanhSachGoiY extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          ...nha_hang.map(
-            (restaurant) => _RestaurantTile(
-              name: restaurant.$1,
-              detail: restaurant.$2,
-              image: restaurant.$3,
-            ),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('foods')
+                .where('is_available', isEqualTo: true)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              if (snapshot.hasError) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text('Không tải được thực đơn: ${snapshot.error}'),
+                );
+              }
+
+              final docs = snapshot.data?.docs ?? [];
+              if (docs.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text('Chưa có món ăn nào đang mở bán.'),
+                );
+              }
+
+              return Column(
+                children: docs.map((doc) {
+                  final data = doc.data();
+                  final name = data['name']?.toString() ?? 'Không tên';
+                  final price = data['price'] ?? 0;
+                  final category = data['category']?.toString() ?? '';
+                  final imageUrl = data['image_url']?.toString() ?? '';
+                  final detail = category.isNotEmpty
+                      ? '$category  ·  $price đ'
+                      : 'Giá: $price đ';
+
+                  return _RestaurantTile(
+                    name: name,
+                    detail: detail,
+                    image: imageUrl,
+                  );
+                }).toList(),
+              );
+            },
           ),
         ],
       ),
@@ -47,6 +82,9 @@ class _RestaurantTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final laLinkAnh =
+        image.startsWith('http://') || image.startsWith('https://');
+
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(8),
@@ -61,7 +99,19 @@ class _RestaurantTile extends StatelessWidget {
             child: SizedBox(
               width: 70,
               height: 70,
-              child: Image.asset(image, fit: BoxFit.cover),
+              child: laLinkAnh
+                  ? Image.network(
+                      image,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const ColoredBox(
+                        color: Color(0xFFFFF3E0),
+                        child: Icon(Icons.fastfood, color: Colors.orange),
+                      ),
+                    )
+                  : const ColoredBox(
+                      color: Color(0xFFFFF3E0),
+                      child: Icon(Icons.fastfood, color: Colors.orange),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
